@@ -1,0 +1,2 @@
+# Domains in CN company lists that are served overseas, tagged @!cn before build
+wechat.com

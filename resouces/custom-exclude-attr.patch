@@ -1,0 +1,35 @@
+diff --git a/listinfo.go b/listinfo.go
+index 1a832ba..599aa4a 100644
+--- a/listinfo.go
++++ b/listinfo.go
+@@ -204,8 +204,8 @@ func (l *ListInfo) Flatten(lm *ListInfoMap) error {
+ 		for filename, attrs := range l.InclusionAttributeMap {
+ 			for _, attrWanted := range attrs {
+ 				includedList := (*lm)[filename]
+-				switch string(attrWanted) {
+-				case "@":
++				switch wanted := string(attrWanted); {
++				case wanted == "@":
+ 					l.FullTypeList = append(l.FullTypeList, includedList.FullTypeList...)
+ 					l.DomainTypeList = append(l.DomainTypeList, includedList.DomainTypeList...)
+ 					l.KeywordTypeList = append(l.KeywordTypeList, includedList.KeywordTypeList...)
+@@ -215,6 +215,19 @@ func (l *ListInfo) Flatten(lm *ListInfoMap) error {
+ 						l.AttributeRuleListMap[attr] = append(l.AttributeRuleListMap[attr], domainList...)
+ 					}
+ 
++				case strings.HasPrefix(wanted, "@-"):
++					excluded := "@" + strings.TrimPrefix(wanted, "@-") + "@"
++					l.FullTypeList = append(l.FullTypeList, includedList.FullTypeList...)
++					l.DomainTypeList = append(l.DomainTypeList, includedList.DomainTypeList...)
++					l.KeywordTypeList = append(l.KeywordTypeList, includedList.KeywordTypeList...)
++					l.RegexpTypeList = append(l.RegexpTypeList, includedList.RegexpTypeList...)
++					for attr, domainList := range includedList.AttributeRuleListMap {
++						if !strings.Contains(string(attr)+"@", excluded) {
++							l.AttributeRuleListMap[attr] = append(l.AttributeRuleListMap[attr], domainList...)
++							l.AttributeRuleUniqueList = append(l.AttributeRuleUniqueList, domainList...)
++						}
++					}
++
+ 				default:
+ 					for attr, domainList := range includedList.AttributeRuleListMap {
+ 						// If there are more than one attribute attached to the rule,
