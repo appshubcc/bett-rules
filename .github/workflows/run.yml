@@ -30,28 +30,28 @@ jobs:
         shell: bash
 
       - name: Checkout the current repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Checkout Loyalsoldier/domain-list-custom
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Loyalsoldier/domain-list-custom
           path: custom
 
       - name: Checkout v2fly/domain-list-community
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: v2fly/domain-list-community
           path: community
 
       - name: Checkout MetaCubeX/meta-rules-converter
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: MetaCubeX/meta-rules-converter
           path: convert
 
       - name: Checkout cokebar/gfwlist2dnsmasq
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: cokebar/gfwlist2dnsmasq
           path: gfwlist2dnsmasq
@@ -202,7 +202,7 @@ jobs:
             -lite-out ./community/geosite-lite.dat
 
       - name: Cache IP2Location databases
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: ip2location-cache
         with:
           path: |
@@ -231,7 +231,7 @@ jobs:
             local target="$3"
             local ok=0
             for i in 1 2 3; do
-              curl -sSL -m 120 "https://www.ip2location.com/download?token=${IP2LOC_TOKEN}&file=${code}" -o "${zip}"
+              curl -sSL -m 120 "https://www.ip2location.com/download?token=${IP2LOC_TOKEN}&file=${code}" -o "${zip}" || true
               if unzip -t -q "${zip}" >/dev/null 2>&1; then
                 unzip -o -q "${zip}"
                 ok=1
