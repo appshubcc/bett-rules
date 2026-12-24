@@ -94,6 +94,9 @@ def clean_ads_directory(file_to_remove, data_dir):
 
         for line in lines:
             raw = line.rstrip("\r\n")
+            if is_ads_category and raw.split("#")[0].strip().lower() in exact_remove:
+                modified = True
+                continue
             dom = extract_domain(raw)
             if dom and is_domain_matched(dom, exact_remove, suffix_remove):
                 if is_ads_category:
