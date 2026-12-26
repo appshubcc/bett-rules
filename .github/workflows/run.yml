@@ -2,7 +2,7 @@ name: Build rules dat files
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 22 * * *" # 6:30 AM UTC+8
+    - cron: "30 22 * * *"
   push:
     branches:
       - master
@@ -19,24 +19,10 @@ jobs:
           echo "GOAMD64=v3" >> $GITHUB_ENV
           echo "BUILDTIME=$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')" >> $GITHUB_ENV
           echo "CACHE_DATE=$(TZ=Asia/Shanghai date +'%Y%m%d')" >> $GITHUB_ENV
-          echo "CHINA_DOMAINS_URL=https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf" >> $GITHUB_ENV
-          echo "GOOGLE_DOMAINS_URL=https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/google.china.conf" >> $GITHUB_ENV
-          echo "APPLE_DOMAINS_URL=https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/apple.china.conf" >> $GITHUB_ENV
-          echo "CUSTOM_DIRECT=https://raw.githubusercontent.com/Loyalsoldier/domain-list-custom/release/cn.txt" >> $GITHUB_ENV
-          echo "CUSTOM_PROXY=https://raw.githubusercontent.com/Loyalsoldier/domain-list-custom/release/geolocation-!cn.txt" >> $GITHUB_ENV
-          echo "WIN_SPY=https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/spy.txt" >> $GITHUB_ENV
-          echo "WIN_UPDATE=https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/update.txt" >> $GITHUB_ENV
-          echo "WIN_EXTRA=https://raw.githubusercontent.com/crazy-max/WindowsSpyBlocker/master/data/hosts/extra.txt" >> $GITHUB_ENV
         shell: bash
 
       - name: Checkout the current repo
         uses: actions/checkout@v7
-
-      - name: Checkout Loyalsoldier/domain-list-custom
-        uses: actions/checkout@v7
-        with:
-          repository: Loyalsoldier/domain-list-custom
-          path: custom
 
       - name: Checkout v2fly/domain-list-community
         uses: actions/checkout@v7
@@ -60,146 +46,26 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: '1.26'
-          cache-dependency-path: ./custom/go.sum
+          cache-dependency-path: |
+            go.sum
+            convert/go.sum
 
       - name: Generate GFWList domains
         run: |
           cd gfwlist2dnsmasq || exit 1
           chmod +x ./gfwlist2dnsmasq.sh
           ./gfwlist2dnsmasq.sh -l -o ./temp-gfwlist.txt
+          [ -s ./temp-gfwlist.txt ] || { echo "Failed to generate temp-gfwlist.txt"; exit 1; }
 
-      - name: Get and add direct domains into temp-direct.txt file
+      - name: Build GeoSite databases (Full & Lite)
         run: |
-          curl -sSL ${CHINA_DOMAINS_URL} | perl -ne '/^server=\/([^\/]+)\// && print "$1\n"' > temp-direct.txt
-          # curl -sSL ${CUSTOM_DIRECT} | perl -ne '/^(domain):([^:]+)(\n$|:@.+)/ && print "$2\n"' >> temp-direct.txt
-
-      - name: Get and add proxy domains into temp-proxy.txt file
-        run: |
-          cat ./gfwlist2dnsmasq/temp-gfwlist.txt | perl -ne '/^((?=^.{3,255})[a-zA-Z0-9][-_a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-_a-zA-Z0-9]{0,62})+)/ && print "$1\n"' > temp-proxy.txt
-          curl -sSL $GOOGLE_DOMAINS_URL | perl -ne '/^server=\/([^\/]+)\// && print "$1\n"' >> temp-proxy.txt
-          curl -sSL ${CUSTOM_PROXY} | grep -Ev ":@cn" | perl -ne '/^(domain):([^:]+)(\n$|:@.+)/ && print "$2\n"' >> temp-proxy.txt
-
-      - name: Reserve `full`, `regexp` and `keyword` type of rules from custom lists to "reserve" files
-        run: |
-          # curl -sSL ${CUSTOM_DIRECT} | grep -v google | grep -v manhua | grep -v ooklaserver | grep -v "acg.rip" | perl -ne '/^((full|regexp|keyword):[^:]+)(\n$|:@.+)/ && print "$1\n"' | sort --ignore-case -u > direct-reserve.txt
-          curl -sSL ${CUSTOM_PROXY} | grep -Ev ":@cn" | perl -ne '/^((full|regexp|keyword):[^:]+)(\n$|:@.+)/ && print "$1\n"' | sort --ignore-case -u > proxy-reserve.txt
-          
-      - name: Add proxy, direct and reject domains from "hidden" branch to appropriate temp files
-        run: |
-          cat ./resouces/proxy.txt >> temp-proxy.txt
-          cat ./resouces/direct.txt >> temp-direct.txt
-          cat ./resouces/reject.txt >> temp-reject.txt
-
-      - name: Sort and generate redundant lists
-        run: |
-          cat temp-proxy.txt | sort --ignore-case -u > proxy-list-with-redundant
-          cat temp-direct.txt | sort --ignore-case -u > direct-list-with-redundant
-          cat temp-reject.txt | sort --ignore-case -u > reject-list-with-redundant
-
-      - name: Remove redundant domains
-        run: |
-          chmod +x ./resouces/*.py
-          python ./resouces/findRedundantDomain.py ./direct-list-with-redundant ./direct-list-deleted-unsort
-          python ./resouces/findRedundantDomain.py ./proxy-list-with-redundant ./proxy-list-deleted-unsort
-          python ./resouces/findRedundantDomain.py ./reject-list-with-redundant ./reject-list-deleted-unsort
-          [ ! -f "direct-list-deleted-unsort" ] && touch direct-list-deleted-unsort
-          [ ! -f "proxy-list-deleted-unsort" ] && touch proxy-list-deleted-unsort
-          [ ! -f "reject-list-deleted-unsort" ] && touch reject-list-deleted-unsort
-          sort ./direct-list-deleted-unsort > ./direct-list-deleted-sort
-          sort ./proxy-list-deleted-unsort > ./proxy-list-deleted-sort
-          sort ./reject-list-deleted-unsort > ./reject-list-deleted-sort
-          python ./resouces/removeFrom.py -remove ./direct-list-deleted-sort -from ./direct-list-with-redundant -out direct-list-without-redundant
-          python ./resouces/removeFrom.py -remove ./proxy-list-deleted-sort -from ./proxy-list-with-redundant -out proxy-list-without-redundant
-          python ./resouces/removeFrom.py -remove ./reject-list-deleted-sort -from ./reject-list-with-redundant -out reject-list-without-redundant
-
-      - name: Remove domains from "need-to-remove" lists in "hidden" branch
-        run: |
-          python ./resouces/removeFrom.py -remove ./resouces/direct-need-to-remove.txt -from ./direct-list-without-redundant -out ./temp-cn.txt
-          python ./resouces/removeFrom.py -remove ./resouces/proxy-need-to-remove.txt -from ./proxy-list-without-redundant -out ./temp-geolocation-\!cn.txt
-          python ./resouces/removeFrom.py -remove ./resouces/proxy-need-to-remove.txt -from ./proxy-reserve.txt -out ./proxy-reserve.tmp && mv ./proxy-reserve.tmp ./proxy-reserve.txt
-          python ./resouces/removeFrom.py -remove ./resouces/reject-need-to-remove.txt -from ./reject-list-without-redundant -out ./temp-reject.txt
-          cat ./temp-reject.txt >> ./community/data/category-ads
-          python ./resouces/removeFrom.py -remove ./resouces/reject-need-to-remove.txt --clean-ads-dir ./community/data
-
-          # Inject verified domestic assets into geolocation-cn
-          [ -f "./resouces/geolocation-cn.txt" ] && cat ./resouces/geolocation-cn.txt >> ./community/data/geolocation-cn
-
-          # Remove shadowing parent domains from community/data categories
-          if [ -f "./resouces/cn-need-to-remove.txt" ]; then
-            for cat_file in geolocation-cn huaweicloud wangsu alibabacloud aliyun; do
-              if [ -f "./community/data/${cat_file}" ]; then
-                python ./resouces/removeFrom.py -remove ./resouces/cn-need-to-remove.txt -from "./community/data/${cat_file}" -out "./community/data/${cat_file}.tmp"
-                mv "./community/data/${cat_file}.tmp" "./community/data/${cat_file}"
-              fi
-            done
-          fi
-
-          python ./resouces/tagNotCN.py --list ./resouces/not-cn.txt --data ./community/data
-
-      - name: Deduplicate and optimize `cn` and `geolocation-!cn` lists with TLD rules
-        run: |
-          cat temp-cn.txt | grep -v google | grep -v manhua | grep -v ooklaserver | grep -v "acg.rip" | sort --ignore-case -u | perl -ne '/^((?=^.{1,255})[a-zA-Z0-9][-_a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-_a-zA-Z0-9]{0,62})*)/ && print "$1\n"' > temp-cn-sorted.txt
-          python ./resouces/dedupTLD.py --mode cn --input temp-cn-sorted.txt --output ./community/data/cn --tld-cn ./resouces/tld-cn.txt --tld-not-cn ./resouces/tld-not-cn.txt --direct ./resouces/direct.txt --remove ./resouces/direct-need-to-remove.txt
-
-          cat temp-geolocation-\!cn.txt | sort --ignore-case -u | perl -ne '/^((?=^.{1,255})[a-zA-Z0-9][-_a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-_a-zA-Z0-9]{0,62})*)/ && print "$1\n"' > temp-proxy-sorted.txt
-          python ./resouces/dedupTLD.py --mode proxy --input temp-proxy-sorted.txt --output ./community/data/geolocation-\!cn --tld-not-cn ./resouces/tld-not-cn.txt --tld-cn ./resouces/tld-cn.txt --reserve proxy-reserve.txt --remove ./resouces/proxy-need-to-remove.txt --cn-list ./community/data/cn
-
-      - name: Add `full`, `regexp` and `keyword` type of rules back into "cn", and "geolocation-!cn" list
-        run: |
-          [ -f "direct-reserve.txt" ] && cat direct-reserve.txt >> ./community/data/cn
-          [ -f "./resouces/geolocation-cn.txt" ] && cat ./resouces/geolocation-cn.txt >> ./community/data/cn
-          cp ./community/data/cn direct-list.txt
-          cp ./community/data/geolocation-\!cn proxy-list.txt
-
-      - name: Create `google-cn`、`apple-cn`、`gfw` lists
-        run: |
-          curl -sSL $GOOGLE_DOMAINS_URL | perl -ne '/^server=\/([^\/]+)\// && print "full:$1\n"' > ./community/data/google-cn
-          curl -sSL $APPLE_DOMAINS_URL | perl -ne '/^server=\/([^\/]+)\// && print "full:$1\n"' > ./community/data/apple-cn
-          cat ./gfwlist2dnsmasq/temp-gfwlist.txt ./resouces/proxy.txt | perl -ne '/^((?=^.{3,255})[a-zA-Z0-9][-_a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-_a-zA-Z0-9]{0,62})+)/ && print "$1\n"' | sort --ignore-case -u > ./gfw-raw.tmp
-          python ./resouces/findRedundantDomain.py ./gfw-raw.tmp ./gfw-redundant.tmp
-          [ ! -f "./gfw-redundant.tmp" ] && touch ./gfw-redundant.tmp
-          sort ./gfw-redundant.tmp > ./gfw-redundant-sort.tmp
-          python ./resouces/removeFrom.py -remove ./gfw-redundant-sort.tmp -from ./gfw-raw.tmp -out ./gfw-dedup.tmp
-          python ./resouces/removeFrom.py -remove ./resouces/proxy-need-to-remove.txt -from ./gfw-dedup.tmp -out ./community/data/gfw
-          rm -f ./gfw-raw.tmp ./gfw-redundant.tmp ./gfw-redundant-sort.tmp ./gfw-dedup.tmp
-          curl -sSL $WIN_SPY | grep "0.0.0.0" | awk '{print $2}' > ./community/data/win-spy
-          curl -sSL $WIN_UPDATE | grep "0.0.0.0" | awk '{print $2}' > ./community/data/win-update
-          curl -sSL $WIN_EXTRA | grep "0.0.0.0" | awk '{print $2}' > ./community/data/win-extra
-
-      - name: merge 'ios_rule_script/SteamCN'
-        run: |
-          curl -sSL https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/SteamCN/SteamCN.list | perl -ne 's/^\s*-\s*//; s/["\x27]//g; if (/^DOMAIN(?:-SUFFIX)?,([^\s,#]+)/) { print "$1\n" } elsif (/^DOMAIN-KEYWORD,([^\s,#]+)/) { print "keyword:$1\n" }' > steamcn.txt
-          while read line; do [ -n "$line" ] && (grep -q "$line @cn" ./community/data/steam || sed -i "/$line/ s/$/ @cn/" ./community/data/steam); done < steamcn.txt
-          cat ./community/data/steam
-
-      - name: Add data for `meta`
-        run: |
-          parse_clash() {
-            perl -ne 's/^\s*-\s*//; s/["\x27]//g; if (/^DOMAIN,([^\s,#]+)/) { print "full:$1\n" } elsif (/^DOMAIN-SUFFIX,([^\s,#]+)/) { print "$1\n" } elsif (/^DOMAIN-KEYWORD,([^\s,#]+)/) { print "keyword:$1\n" }'
-          }
-          curl -sSL https://raw.githubusercontent.com/xishang0128/rules/main/biliintl.list > ./community/data/biliintl
-          curl -sSL https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OneDrive/OneDrive.list | parse_clash > ./community/data/onedrive
-          echo "sharepoint.cn" >> ./community/data/onedrive 
-          curl -sSL https://raw.githubusercontent.com/xishang0128/rules/main/sharepoint.list > ./community/data/sharepoint
-          curl -sSL https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PrivateTracker/PrivateTracker.list | parse_clash > ./community/data/tracker
-          curl -sSL https://gitea.com/XIU2/TrackersListCollection/raw/branch/master/all.txt | grep -i "\.[A-Z]" | grep -v tracker | sed 's/^.*\/\///g' | sed 's/:.*\/.*//g' >> ./community/data/tracker
-          curl -sSL https://github.com/blackmatrix7/ios_rule_script/raw/master/rule/Clash/BlockHttpDNS/BlockHttpDNS.list | parse_clash > ./community/data/httpdns
-          echo "zed.dev" >> ./community/data/category-dev
-          python ./resouces/formatFakeIP.py ./resouces/fakeip-filter.txt ./community/data/fakeip-filter
-
-      - name: Build geosite.dat file
-        run: |
-          cd custom || exit 1
-          git apply ../resouces/custom-exclude-attr.patch
-          # echo sentry.io >>  ../community/data/openai
-          echo ipleak.net >> ../community/data/geolocation-\!cn && echo browserleaks.org >> ../community/data/geolocation-\!cn
-          go run ./ --datapath=../community/data
-
-      - name: Build geosite-lite.dat file
-        run: |
+          go test ./cmd/build-geosite/...
+          mkdir -p ./publish/
           go run ./cmd/build-geosite \
-            -from-dat ./custom/publish/geosite.dat \
-            -lite-out ./community/geosite-lite.dat
+            -community-dir ./community/data \
+            -gfwlist ./gfwlist2dnsmasq/temp-gfwlist.txt \
+            -res-dir ./resouces \
+            -out ./publish
 
       - name: Cache IP2Location databases
         uses: actions/cache@v6
@@ -220,8 +86,8 @@ jobs:
         env:
           IP2LOC_TOKEN: ${{ secrets.IP2LOCATION_TOKEN }}
         run: |
-          curl -sSL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/ip-lists/china46.txt" -o china46.txt.tmp && mv china46.txt.tmp china46.txt || true
-          if [ ! -s china46.txt ] && [ ! -f china46.txt ]; then
+          curl -fsSL --retry 3 --retry-delay 2 "https://raw.githubusercontent.com/gaoyifan/china-operator-ip/ip-lists/china46.txt" -o china46.txt.tmp && mv china46.txt.tmp china46.txt || true
+          if [ ! -s china46.txt ]; then
             echo "Failed to fetch china46.txt" && exit 1
           fi
 
@@ -231,7 +97,7 @@ jobs:
             local target="$3"
             local ok=0
             for i in 1 2 3; do
-              curl -sSL -m 120 "https://www.ip2location.com/download?token=${IP2LOC_TOKEN}&file=${code}" -o "${zip}" || true
+              curl -fsSL -m 120 "https://www.ip2location.com/download?token=${IP2LOC_TOKEN}&file=${code}" -o "${zip}" || true
               if unzip -t -q "${zip}" >/dev/null 2>&1; then
                 unzip -o -q "${zip}"
                 ok=1
@@ -272,8 +138,13 @@ jobs:
           NO_SKIP: true
         run: |
           go install -trimpath -ldflags="-s -w -buildid=" github.com/metacubex/geo/cmd/geo@master
-          geo convert site -i v2ray -o sing -f ./publish/geosite.db ./custom/publish/geosite.dat
-          geo convert site -i v2ray -o sing -f ./publish/geosite-lite.db ./community/geosite-lite.dat
+          geo convert site -i v2ray -o sing -f ./publish/geosite.db ./publish/geosite.dat
+          geo convert site -i v2ray -o sing -f ./publish/geosite-lite.db ./publish/geosite-lite.dat
+
+      - name: Build rule-set converter
+        run: |
+          cd convert
+          go build -trimpath -ldflags="-s -w" -o ./converter .
 
       - name: Convert geo to sing-rule-set
         env:
@@ -281,8 +152,12 @@ jobs:
         run: |
           mkdir -p sing-rule/geo/geosite && mkdir -p sing-rule/geo/geoip
           cd convert
-          go run ./ geosite -f ../custom/publish/geosite.dat -o ../sing-rule/geo/geosite -t sing-box
-          go run ./ geoip -f ../publish/geoip.dat -o ../sing-rule/geo/geoip -t sing-box
+          ./converter geosite -f ../publish/geosite.dat -o ../sing-rule/geo/geosite -t sing-box &
+          p1=$!
+          ./converter geoip -f ../publish/geoip.dat -o ../sing-rule/geo/geoip -t sing-box &
+          p2=$!
+          wait "$p1"
+          wait "$p2"
 
       - name: Convert geo-lite to sing-rule-set
         env:
@@ -290,8 +165,12 @@ jobs:
         run: |
           mkdir -p sing-rule/geo-lite/geosite && mkdir -p sing-rule/geo-lite/geoip
           cd convert
-          go run ./ geosite -f ../community/geosite-lite.dat -o ../sing-rule/geo-lite/geosite -t sing-box
-          go run ./ geoip -f ../publish/geoip-lite.dat -o ../sing-rule/geo-lite/geoip -t sing-box
+          ./converter geosite -f ../publish/geosite-lite.dat -o ../sing-rule/geo-lite/geosite -t sing-box &
+          p1=$!
+          ./converter geoip -f ../publish/geoip-lite.dat -o ../sing-rule/geo-lite/geoip -t sing-box &
+          p2=$!
+          wait "$p1"
+          wait "$p2"
 
       - name: Convert geo to meta-rule-set
         env:
@@ -299,8 +178,12 @@ jobs:
         run: |
           mkdir -p meta-rule/geo/geosite && mkdir -p meta-rule/geo/geoip
           cd convert
-          go run ./ geosite -f ../custom/publish/geosite.dat -o ../meta-rule/geo/geosite
-          go run ./ geoip -f ../publish/geoip.dat -o ../meta-rule/geo/geoip
+          ./converter geosite -f ../publish/geosite.dat -o ../meta-rule/geo/geosite &
+          p1=$!
+          ./converter geoip -f ../publish/geoip.dat -o ../meta-rule/geo/geoip &
+          p2=$!
+          wait "$p1"
+          wait "$p2"
 
       - name: Convert geo-lite to meta-rule-set
         env:
@@ -308,17 +191,21 @@ jobs:
         run: |
           mkdir -p meta-rule/geo-lite/geosite && mkdir -p meta-rule/geo-lite/geoip
           cd convert
-          go run ./ geosite -f ../community/geosite-lite.dat -o ../meta-rule/geo-lite/geosite
-          go run ./ geoip -f ../publish/geoip-lite.dat -o ../meta-rule/geo-lite/geoip
+          ./converter geosite -f ../publish/geosite-lite.dat -o ../meta-rule/geo-lite/geosite &
+          p1=$!
+          ./converter geoip -f ../publish/geoip-lite.dat -o ../meta-rule/geo-lite/geoip &
+          p2=$!
+          wait "$p1"
+          wait "$p2"
 
       - name: Generate fakeip-filter ruleset for meta and release
         run: |
           if [ ! -f "./mihomo" ]; then
-            curl -sSL --retry 3 --retry-delay 2 "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.32/mihomo-linux-amd64-v1.19.32.gz" -o mihomo.gz
+            curl -fsSL --retry 3 --retry-delay 2 "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.32/mihomo-linux-amd64-v1.19.32.gz" -o mihomo.gz
             gzip -d -f mihomo.gz
             chmod +x ./mihomo
           fi
-          python ./resouces/formatFakeIP.py --gen-ruleset ./resouces/fakeip-filter.txt ./meta-rule/geo/geosite
+          go run ./cmd/build-geosite -fakeip-only -res-dir ./resouces -fakeip-ruleset-dir ./meta-rule/geo/geosite
           ./mihomo convert-ruleset domain text ./meta-rule/geo/geosite/fakeip-filter.list ./meta-rule/geo/geosite/fakeip-filter.mrs
           cp ./meta-rule/geo/geosite/fakeip-filter.* ./meta-rule/geo-lite/geosite/
           mkdir -p ./publish/
@@ -332,20 +219,12 @@ jobs:
           mkdir -p meta-rule/asn && mkdir -p sing-rule/asn
           cd convert
           cp ../publish/GeoLite2-ASN.mmdb ./GeoLite2-ASN.mmdb
-          go run ./ asn -o ../meta-rule/asn
-          go run ./ asn -o ../sing-rule/asn -t sing-box
-
-      # - name: Convert bm7-rule-set to sing-rule-set
-      #   env:
-      #     NO_SKIP: true
-      #   run: |
-      #     mkdir -p ./sing-rule/bm7
-      #     cp ./resouces/bm7.sh ./sing-rule/bm7/
-      #     cd ./sing-rule/bm7
-      #     wget https://github.com/SagerNet/sing-box/releases/download/v1.8.0-alpha.1/sing-box-1.8.0-alpha.1-linux-amd64.tar.gz -O sing-box.tar.gz && tar zxvf sing-box.tar.gz && mv sing-box-1.8.0-alpha.1-linux-amd64/sing-box ./ && rm -r sing-box-1.8.0-alpha.1-linux-amd64
-      #     ls
-      #     chmod 755 bm7.sh && ./bm7.sh
-      #     rm -r bm7.sh sing-box* rule
+          ./converter asn -o ../meta-rule/asn &
+          p1=$!
+          ./converter asn -o ../sing-rule/asn -t sing-box &
+          p2=$!
+          wait "$p1"
+          wait "$p2"
 
       - name: Build BundleMRS.7z
         run: |
@@ -353,11 +232,9 @@ jobs:
           cd meta-rule
           gozstd7z a ../BundleMRS.7z -m0=zstd -mx=22 -mhc=17 '-ir!geo/*.mrs'
 
-      - name: Move and zip files
+      - name: Move and generate checksums
         run: |
           mkdir -p ./publish/
-          install -Dp ./custom/publish/geosite.dat ./publish/
-          install -Dp ./community/geosite-lite.dat ./publish/
           install -Dp ./BundleMRS.7z ./publish/
           cd ./publish || exit 1
           sha256sum country.mmdb > country.mmdb.sha256sum
@@ -381,12 +258,16 @@ jobs:
           [ -f "fakeip-filter.srs" ] && sha256sum fakeip-filter.srs > fakeip-filter.srs.sha256sum
           [ -f "fakeip-filter.json" ] && sha256sum fakeip-filter.json > fakeip-filter.json.sha256sum
 
-      - name: Delete release if exist then create release
+      - name: Publish GitHub release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest --cleanup-tag -y || true
-          gh release create latest --title "Release ${{ env.BUILDTIME }}" ./publish/*
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest --clobber ./publish/*
+            gh release edit latest --title "Release ${{ env.BUILDTIME }}"
+          else
+            gh release create latest --title "Release ${{ env.BUILDTIME }}" ./publish/*
+          fi
 
       - name: Git push assets to "release" branch
         run: |
@@ -402,32 +283,29 @@ jobs:
 
       - name: Git push assets to "sing-rule" branch
         run: |
-            cd sing-rule || exit 1
-            git init
-            git config --local user.name "github-actions[bot]"
-            git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -b sing
-            git add .
-            git commit -m "Released on ${{ env.BUILDTIME }}"
-            git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
-            git push -f -u origin sing
+          cd sing-rule || exit 1
+          git init
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b sing
+          git add .
+          git commit -m "Released on ${{ env.BUILDTIME }}"
+          git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
+          git push -f -u origin sing
 
       - name: Git push assets to "meta-rule" branch
         run: |
-            cd meta-rule || exit 1
-            git init
-            git config --local user.name "github-actions[bot]"
-            git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -b meta
-            git add .
-            git commit -m "Released on ${{ env.BUILDTIME }}"
-            git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
-            git push -f -u origin meta
-
+          cd meta-rule || exit 1
+          git init
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b meta
+          git add .
+          git commit -m "Released on ${{ env.BUILDTIME }}"
+          git remote add origin "https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}"
+          git push -f -u origin meta
 
       - name: Purge jsdelivr CDN
         run: |
           cd publish || exit 1
-          for file in $(ls); do
-            curl -i "https://purge.jsdelivr.net/gh/${{ github.repository }}@release/${file}"
-          done
+          printf '%s\n' * | xargs -P 10 -I {} sh -c 'curl -sS -o /dev/null -w "%{http_code} {}\n" "https://purge.jsdelivr.net/gh/${1}@release/{}"' _ "${{ github.repository }}"
