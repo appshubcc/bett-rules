@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "cms-twdigitalassets.com",
+        "grok.com",
+        "grokbot.com",
+        "grokipedia.com",
+        "periscope.tv",
+        "pscp.tv",
+        "t.co",
+        "tellapart.com",
+        "tweetdeck.com",
+        "twimg.com",
+        "twitpic.com",
+        "twitter.biz",
+        "twitter.com",
+        "twitter.jp",
+        "twittercommunity.com",
+        "twitterflightschool.com",
+        "twitterinc.com",
+        "twitteroauth.com",
+        "twitterstat.us",
+        "twtrdns.net",
+        "twttr.com",
+        "twttr.net",
+        "twvid.com",
+        "vine.co",
+        "x.ai",
+        "x.com",
+        "twitter.map.fastly.net",
+        "ads-twitter.com"
+      ]
+    }
+  ]
+}

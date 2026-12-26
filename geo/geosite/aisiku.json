@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "1tyy.cn",
+        "bbdc.cn",
+        "beingfine.cn",
+        "coolab.top",
+        "is-cool.cn",
+        "langeasy.cn",
+        "learnywhere.cn",
+        "qlisten.cn",
+        "qtyy.cn",
+        "beingfine.com.cn",
+        "bubei.com.cn",
+        "is-cool.com.cn",
+        "langeasy.com.cn",
+        "learnywhere.com.cn"
+      ]
+    }
+  ]
+}

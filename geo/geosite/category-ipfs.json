@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "4everland.io",
+        "c4rex.co",
+        "cf-ipfs.com",
+        "cloudflare-ipfs.com",
+        "crustwebsites.net",
+        "dweb.link",
+        "ipfs-gateway.cloud",
+        "ipfs.io",
+        "ipfs.tech",
+        "ipns.co",
+        "jorropo.net",
+        "nftstorage.link",
+        "via0.com",
+        "gateway.pinata.cloud",
+        "ipfs.anonymize.com",
+        "ipfs.best-practice.se",
+        "ipfs.eternum.io",
+        "ipfs.fleek.co",
+        "ipfs.lain.la",
+        "ipfs.runfission.com",
+        "ipfs.eth.aragon.network"
+      ]
+    }
+  ]
+}

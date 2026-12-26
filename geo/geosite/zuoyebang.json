@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "kuaiduizuoye.com",
+        "zuoyebang.cc",
+        "zuoyebang.com",
+        "zybang.com",
+        "syh.zybang.com"
+      ]
+    }
+  ]
+}

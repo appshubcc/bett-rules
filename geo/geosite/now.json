@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "now-ashare.com",
+        "now-tv.com",
+        "now.com",
+        "nowe.com",
+        "nowe.hk",
+        "now.com.hk"
+      ]
+    }
+  ]
+}

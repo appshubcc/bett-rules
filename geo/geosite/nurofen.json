@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": "nurofensk-prod-env.eu-west-1.elasticbeanstalk.com",
+      "domain_suffix": [
+        "nurofen.at",
+        "nurofen.bg",
+        "nurofen.com",
+        "nurofen.cz",
+        "nurofen.de",
+        "nurofen.es",
+        "nurofen.fr",
+        "nurofen.hr",
+        "nurofen.hu",
+        "nurofen.ie",
+        "nurofen.it",
+        "nurofen.net",
+        "nurofen.no",
+        "nurofen.pl",
+        "nurofen.pt",
+        "nurofen.ro",
+        "nurofen.ru",
+        "nurofen.sk",
+        "nurofengel.com",
+        "nurofen.co.il",
+        "nurofen.co.nz",
+        "nurofen.co.uk",
+        "nurofen.co.za",
+        "nurofen.com.au",
+        "nurofen.com.sg",
+        "nurofen.cn",
+        "nurofen.com.cn"
+      ]
+    }
+  ]
+}

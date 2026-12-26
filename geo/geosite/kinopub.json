@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "ahc.ovh",
+        "cdn-service.space",
+        "cdn2cdn.com",
+        "cdn2site.com",
+        "gfw.ovh",
+        "kino.pub",
+        "kino.watch",
+        "kinopub.online",
+        "kpdl.link",
+        "mos-gorsud.co",
+        "pushbr.com",
+        "smarttvcdn.online",
+        "srvkp.com",
+        "support-kp.com",
+        "teleos.club",
+        "tsx.ovh",
+        "api.alador.space",
+        "m.alador.space"
+      ],
+      "domain_regex": "(\\w+)-static-[0-9]+\\.cdntogo\\.net$"
+    }
+  ]
+}

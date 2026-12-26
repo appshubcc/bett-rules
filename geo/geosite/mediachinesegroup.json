@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "enanyang.my",
+        "mediachinese.com",
+        "mingpao.com",
+        "mingpaocanada.com",
+        "mingpaomonthly.com",
+        "mingpaotor.com",
+        "mingpaovan.com",
+        "mings-fashion.com",
+        "mings.hk",
+        "mingshengbao.com",
+        "mingwatch.com",
+        "mpfinance.com",
+        "mpweekly.com",
+        "mysinchew.com",
+        "omghk.com",
+        "sinchew.my",
+        "yzzk.com",
+        "chinapress.com.my",
+        "guangming.com.my",
+        "sinchew.com.my",
+        "soccerfanz.com.my"
+      ]
+    }
+  ]
+}
