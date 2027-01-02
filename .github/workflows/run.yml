@@ -262,12 +262,52 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest --clobber ./publish/*
-            gh release edit latest --title "Release ${{ env.BUILDTIME }}"
-          else
-            gh release create latest --title "Release ${{ env.BUILDTIME }}" ./publish/*
+          retry() {
+            local max_attempts=5
+            local delay=3
+            local attempt=1
+            while true; do
+              if "$@"; then
+                return 0
+              fi
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                echo "::error::Command failed after ${max_attempts} attempts: $*"
+                return 1
+              fi
+              echo "::warning::Attempt ${attempt}/${max_attempts} failed, retrying in ${delay}s: $*"
+              sleep "$delay"
+              attempt=$((attempt + 1))
+              delay=$((delay * 2))
+            done
+          }
+
+          if ! gh release view latest >/dev/null 2>&1; then
+            retry gh release create latest --title "Release ${{ env.BUILDTIME }}" --notes ""
           fi
+
+          for file in ./publish/*; do
+            [ -f "$file" ] || continue
+            retry gh release upload latest --clobber "$file"
+          done
+
+          retry gh release edit latest --title "Release ${{ env.BUILDTIME }}"
+
+          uploaded=""
+          for attempt in 1 2 3; do
+            if uploaded=$(gh release view latest --json assets --jq '.assets[].name') && [ -n "$uploaded" ]; then
+              break
+            fi
+            sleep 3
+          done
+
+          for file in ./publish/*; do
+            [ -f "$file" ] || continue
+            name=$(basename "$file")
+            if ! grep -Fxq "$name" <<< "$uploaded"; then
+              echo "::error::Missing asset in latest release: ${name}"
+              exit 1
+            fi
+          done
 
       - name: Git push assets to "release" branch
         run: |
