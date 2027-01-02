@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "battleye.com",
+        "bluestacks.com",
+        "fflogs.com",
+        "maa.plus",
+        "playcover.io",
+        "poi.moe",
+        "prts.plus",
+        "rpglogs.com",
+        "thetrackernetwork.com",
+        "tracker.gg",
+        "tracker.network",
+        "playcover.workers.dev",
+        "ldmnq.com",
+        "lsplayer.com",
+        "yeshen.com",
+        "heavenlywind.cc",
+        "steampp.net",
+        "rpglogs.cn"
+      ]
+    }
+  ]
+}

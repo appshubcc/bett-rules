@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "dbankcloud.ru",
+        "dt.dbankcloud.ru",
+        "huaweicloud-dns.net",
+        "huaweicloud-dns.org"
+      ]
+    }
+  ]
+}

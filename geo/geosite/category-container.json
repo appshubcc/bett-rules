@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "azurecr.io",
+        "docker.io",
+        "ecr.aws",
+        "gcr.io",
+        "ghcr.io",
+        "quay.io",
+        "mcr.microsoft.com",
+        "registry.gitlab.com",
+        "registry.k8s.io",
+        "azurecr.cn"
+      ],
+      "domain_regex": ".+\\.dkr\\.ecr\\.[^\\.]+\\.amazonaws\\.com$"
+    }
+  ]
+}

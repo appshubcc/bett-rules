@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "finish.at",
+        "finish.bg",
+        "finish.de",
+        "finish.es",
+        "finish.fr",
+        "finish.gr",
+        "finish.hu",
+        "finish.lv",
+        "finish.pl",
+        "finish.pt",
+        "finish.ro",
+        "finish.si",
+        "finish.sk",
+        "finisharabia.com",
+        "finishdishwashing.ca",
+        "finishdishwashing.com",
+        "finishinfo.be",
+        "finishinfo.cl",
+        "finishinfo.com",
+        "finishinfo.cz",
+        "finishinfo.fi",
+        "finishinfo.it",
+        "finishinfo.jp",
+        "finishinfo.nl",
+        "finishinfo.no",
+        "finishinfo.ru",
+        "finishinfo.se",
+        "finishkilpailu.fi",
+        "finishwin.be",
+        "yarininsuyu.com",
+        "finish.co.kr",
+        "finish.co.nz",
+        "finish.co.uk",
+        "finish.co.za",
+        "finish.com.hr",
+        "finish.com.tr",
+        "finishbrasil.com.br",
+        "finishinfo.com.ar",
+        "finishinfo.com.au",
+        "dishwashingexpert.com.cn",
+        "finish.com.cn"
+      ]
+    }
+  ]
+}

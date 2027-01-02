@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "hdrezka-home.tv",
+        "hdrezka.ac",
+        "hdrezka.ag",
+        "hdrezka.cm",
+        "hdrezka.co",
+        "hdrezka.me",
+        "hdrezka.org",
+        "hdrezka.site",
+        "hdrzk.org",
+        "rezka.ag",
+        "rezka.fi",
+        "statichdrezka.ac",
+        "voidslam.org",
+        "static.voidboost.com",
+        "stream.voidboost.cc",
+        "stream.voidboost.one"
+      ]
+    }
+  ]
+}

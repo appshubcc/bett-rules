@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "ablmm.com",
+        "agdbank.com",
+        "ayabank.com",
+        "kbzbank.com",
+        "kbzpay.com",
+        "mabbank.com",
+        "mdbankpublic.com",
+        "mmtourismbank.com",
+        "mobmyanmar.com",
+        "mwdbank.com",
+        "nptsibinbank.com",
+        "shwebank.com",
+        "tuncommercialbank.com",
+        "yomabank.com",
+        "ysx-mm.com",
+        "abank.com.mm",
+        "cbbank.com.mm",
+        "cbm.com.mm",
+        "chid.com.mm",
+        "firstprivatebank.com.mm",
+        "gbank.com.mm",
+        "mcb.com.mm",
+        "meb.gov.mm",
+        "micb.gov.mm",
+        "mmbbank.com.mm",
+        "mmftb.gov.mm",
+        "mminsurance.gov.mm",
+        "smedevelopmentbank.com.mm",
+        "uab.com.mm",
+        "waveomoney.com.mm"
+      ]
+    }
+  ]
+}

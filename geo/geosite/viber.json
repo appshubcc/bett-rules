@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "vbcdn.com",
+        "vbcdn.net",
+        "viber.co",
+        "viber.com",
+        "viber.me",
+        "s-bid.rmp.rakuten.com"
+      ]
+    }
+  ]
+}

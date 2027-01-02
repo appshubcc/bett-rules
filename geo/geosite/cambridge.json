@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "cambridge.org",
+        "cambridgedigital.net",
+        "cambridgemaths.org",
+        "cambridgeschoolshakespeare.com",
+        "cam.ac.uk",
+        "dlib.eastview.com"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "libgen.fun",
+        "libgen.is",
+        "libgen.life",
+        "libgen.me",
+        "libgen.rs",
+        "libgen.st",
+        "library.lol",
+        "gen.lib.rus.ec"
+      ]
+    }
+  ]
+}

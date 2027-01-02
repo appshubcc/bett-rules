@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "autoesporte.com",
+        "globo.com",
+        "globoplay.com",
+        "gshow.com",
+        "pegn.com",
+        "revistaepoca.com",
+        "revistapegn.com",
+        "techtudo.com",
+        "umsoplaneta.com",
+        "valorinveste.com",
+        "autoesporte.com.br",
+        "bhfm.com.br",
+        "cartola.com.br",
+        "cbn.com.br",
+        "epoca.com.br",
+        "epocanegocios.com.br",
+        "g1.com.br",
+        "globo.com.br",
+        "globoplay.com.br",
+        "globoradio.com.br",
+        "globoreporter.com.br",
+        "globorural.com.br",
+        "gshow.com.br",
+        "infoglobo.com.br",
+        "oghost.com.br",
+        "oglobo.com.br",
+        "pegn.com.br",
+        "radioglobo.com.br",
+        "revistaepoca.com.br",
+        "revistagalileu.com.br",
+        "revistapegn.com.br",
+        "revistaquem.com.br",
+        "revistavalor.com.br",
+        "sgr.com.br",
+        "techtudo.com.br",
+        "umsoplaneta.com.br",
+        "valor.com.br",
+        "valoreconomico.com.br",
+        "valorinveste.com.br",
+        "xuxaverso.com.br"
+      ]
+    }
+  ]
+}

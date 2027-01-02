@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "189.cn",
+        "189cube.com",
+        "189smarthome.com",
+        "21cn.com",
+        "bestpay.cn",
+        "chinatelecom-h.com",
+        "chntel.com",
+        "dlife.cn",
+        "play.cn",
+        "tv189.com",
+        "vnet.cn",
+        "bestpay.com.cn",
+        "chinatelecom.com.cn",
+        "teleai.com.cn",
+        "mnc011.mcc460.pub.3gppnetwork.org",
+        "chinatelecomglobal.com",
+        "chinatelecomhk.com",
+        "ctexcel.ca",
+        "ctexcel.com",
+        "ctexcel.com.hk",
+        "ctexcel.fr",
+        "ctexcel.us"
+      ]
+    }
+  ]
+}

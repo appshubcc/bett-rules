@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain": [
+        "sentry.ppy.sh",
+        "disney.my.sentry.io"
+      ],
+      "domain_suffix": [
+        "insights-collector.gog.com",
+        "log-upload-os.hoyoverse.com",
+        "analytics-sg.tiktok.com",
+        "analytics.tiktok.com"
+      ]
+    }
+  ]
+}
