@@ -1,0 +1,16 @@
+payload:
+    - +.applicationinsights.io
+    - +.applicationinsights.net
+    - +.aria.ms
+    - +.data.microsoft.com
+    - +.telemetry.microsoft.com
+    - +.nelreports.net
+    - +.applicationinsights.azure.com
+    - +.cafe.github.com
+    - +.collector.github.com
+    - copilot-telemetry-service.githubusercontent.com
+    - copilot-telemetry.githubusercontent.com
+    - dc.services.visualstudio.com
+    - rt.services.visualstudio.com
+    - +.browser.events.data.msn.cn
+    - +.browser.events.data.msn.com
